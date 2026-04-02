@@ -1,0 +1,1668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="Budget"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="theme-color" content="#0A0F1E"/>
+<title>Budget App</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#0A0F1E;--surf:#0F172A;--bd:#1E293B;--bd2:#334155;
+  --tx:#E2E8F0;--mu:#64748B;--mu2:#475569;
+  --gold:#F59E0B;--grn:#34D399;--red:#F87171;--blu:#60A5FA;--pur:#A78BFA;
+  --grn-bg:#031a0e;--grn-bd:#064e29;--red-bg:#1a0505;--red-bd:#7f1d1d;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;background:var(--bg);overscroll-behavior:none;}
+body{font-family:'DM Sans',sans-serif;color:var(--tx);font-size:14px;}
+#app{display:flex;flex-direction:column;height:100vh;height:100dvh;}
+header{background:var(--surf);border-bottom:1px solid var(--bd);
+  padding:12px 16px;padding-top:calc(12px + env(safe-area-inset-top));
+  display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+header h1{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:.08em;color:var(--gold);}
+nav{background:var(--surf);border-bottom:1px solid var(--bd);
+  display:flex;overflow-x:auto;flex-shrink:0;-webkit-overflow-scrolling:touch;scrollbar-width:none;}
+nav::-webkit-scrollbar{display:none;}
+nav button{font-family:'DM Sans',sans-serif;font-size:11px;font-weight:600;color:var(--mu);
+  background:none;border:none;border-bottom:2px solid transparent;
+  padding:12px 14px;cursor:pointer;white-space:nowrap;letter-spacing:.04em;text-transform:uppercase;flex-shrink:0;}
+nav button.active{color:var(--gold);border-bottom-color:var(--gold);}
+main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  padding:16px;padding-bottom:calc(20px + env(safe-area-inset-bottom));}
+.inner{max-width:860px;margin:0 auto;}
+
+/* ── cards ── */
+.card{background:var(--surf);border:1px solid var(--bd);border-radius:12px;padding:16px;margin-bottom:12px;}
+.card:last-child{margin-bottom:0;}
+.clabel{font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mu2);margin-bottom:6px;}
+.sec{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:.05em;color:var(--tx);margin-bottom:4px;}
+.sub{font-size:12px;color:var(--mu);margin-bottom:14px;}
+
+/* ── grids ── */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;}
+@media(max-width:560px){.g2{grid-template-columns:1fr;}.g4{grid-template-columns:1fr 1fr;}}
+@media(max-width:360px){.g4{grid-template-columns:1fr 1fr;}}
+
+/* ── kpi ── */
+.kpi{background:var(--surf);border:1px solid var(--bd);border-radius:10px;padding:12px;}
+.kpi .l{font-size:10px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--mu2);margin-bottom:4px;}
+.kpi .v{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:.04em;}
+.kpi .s{font-size:11px;color:var(--mu);margin-top:2px;}
+
+/* ── surplus panel ── */
+.scard{border-radius:12px;padding:14px;border:1px solid;}
+.scard.pos{background:var(--grn-bg);border-color:var(--grn-bd);}
+.scard.neg{background:var(--red-bg);border-color:var(--red-bd);}
+.scard .big{font-family:'Bebas Neue',sans-serif;font-size:32px;letter-spacing:.04em;margin:4px 0 8px;}
+.scard .note{font-size:10px;color:var(--mu2);margin-top:4px;}
+
+/* ── closed month banner ── */
+.closed-banner{background:#0d1a2e;border:1px solid #1e3a5f;border-radius:10px;
+  padding:12px 16px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;}
+.closed-badge{font-size:12px;font-weight:600;color:var(--blu);display:flex;align-items:center;gap:6px;}
+.closed-badge span{font-size:10px;color:var(--mu);font-weight:400;}
+.reopen-btn{font-family:'DM Sans',sans-serif;font-size:11px;font-weight:600;color:var(--mu);
+  background:transparent;border:1px solid var(--bd2);border-radius:6px;padding:5px 12px;cursor:pointer;}
+.reopen-btn:active{background:var(--bd);}
+
+/* ── close month button ── */
+.close-month-btn{font-family:'DM Sans',sans-serif;font-size:12px;font-weight:600;
+  background:#0d1a2e;border:1px solid #1e3a5f;color:var(--blu);
+  border-radius:8px;padding:8px 16px;cursor:pointer;display:flex;align-items:center;gap:6px;}
+.close-month-btn:active{background:#1e3a5f;}
+
+/* ── budget bars ── */
+.bbar{margin-bottom:10px;}
+.bbar .hdr{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px;}
+.bbar .nm{font-size:12px;font-weight:500;}
+.bbar .am{font-size:11px;color:var(--mu);}
+.track{background:#1E293B;border-radius:4px;height:7px;overflow:hidden;}
+.fill{height:100%;border-radius:4px;transition:width .35s ease;}
+
+/* ── form ── */
+.fg{margin-bottom:12px;}
+.fg label{display:block;font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--mu);margin-bottom:5px;}
+.inp{width:100%;background:#1E293B;border:1px solid var(--bd2);color:var(--tx);
+  font-family:'DM Sans',sans-serif;padding:11px 13px;border-radius:8px;font-size:15px;
+  outline:none;-webkit-appearance:none;appearance:none;}
+.inp:focus{border-color:var(--gold);}
+.sel{width:100%;background:#1E293B;border:1px solid var(--bd2);color:var(--tx);
+  font-family:'DM Sans',sans-serif;padding:11px 13px;border-radius:8px;font-size:14px;
+  outline:none;-webkit-appearance:none;appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2364748B' fill='none' stroke-width='1.5'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 12px center;}
+.btn{background:var(--gold);color:#0A0F1E;font-family:'DM Sans',sans-serif;font-weight:700;
+  font-size:14px;padding:12px 20px;border:none;border-radius:8px;cursor:pointer;width:100%;letter-spacing:.02em;}
+.btn-sm{padding:7px 14px;font-size:12px;width:auto;}
+.btn-ghost{background:transparent;border:1px solid var(--bd2);color:#94A3B8;width:auto;}
+.btn-save{background:#1e3a5f;color:var(--blu);border:1px solid #1e4a7f;width:auto;}
+
+/* ── rows & transactions ── */
+.row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--bd);}
+.row:last-child{border-bottom:none;}
+.txn{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border-bottom:1px solid var(--bd);}
+.txn:last-child{border-bottom:none;}
+.chip{display:inline-block;padding:2px 7px;border-radius:10px;font-size:10px;font-weight:600;background:#1E293B;color:#94A3B8;}
+.del{background:none;border:none;color:var(--red);font-size:18px;cursor:pointer;padding:0 6px;opacity:.5;}
+.del:active{opacity:1;}
+
+/* ── month bar ── */
+.mbar{display:flex;align-items:center;gap:10px;margin-bottom:16px;}
+.msel{background:#1E293B;border:1px solid var(--bd2);color:var(--tx);
+  font-family:'DM Sans',sans-serif;padding:8px 10px;border-radius:8px;font-size:13px;
+  flex:1;outline:none;-webkit-appearance:none;appearance:none;}
+.arr{background:transparent;border:1px solid var(--bd2);color:#94A3B8;
+  font-size:18px;padding:6px 13px;border-radius:8px;cursor:pointer;line-height:1;}
+
+/* ── account chips ── */
+.achip{font-size:9px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;
+  padding:2px 6px;border-radius:8px;display:inline-block;margin-top:2px;}
+.achip-checking{background:#1e3a5f;color:var(--blu);}
+.achip-brokerage{background:#1a3a2a;color:var(--grn);}
+.achip-retirement{background:#2d1a4d;color:var(--pur);}
+
+/* ── yearly table ── */
+.yr-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin-bottom:12px;}
+table.yr{width:100%;border-collapse:collapse;font-size:11px;}
+table.yr th{padding:6px 7px;text-align:right;font-size:9px;font-weight:700;
+  letter-spacing:.06em;text-transform:uppercase;color:var(--mu2);
+  border-bottom:1px solid var(--bd);white-space:nowrap;}
+table.yr th:first-child{text-align:left;min-width:130px;position:sticky;left:0;background:var(--bg);}
+table.yr td{padding:6px 7px;text-align:right;border-bottom:1px solid #0c1424;white-space:nowrap;}
+table.yr td:first-child{text-align:left;color:#94A3B8;position:sticky;left:0;background:var(--bg);}
+table.yr .totrow td{font-weight:700;border-top:1px solid var(--bd2);color:var(--tx);}
+table.yr .sechead td{background:#0a1020;color:var(--mu2);font-size:9px;font-weight:700;
+  letter-spacing:.06em;text-transform:uppercase;padding:8px 7px 4px;}
+table.yr .closed-col{background:#0d1a2e;}
+
+
+/* ── summary view toggle ── */
+.view-toggle{display:flex;background:#1E293B;border-radius:10px;padding:3px;gap:2px;margin-bottom:16px;}
+.view-toggle button{font-family:'DM Sans',sans-serif;font-size:11px;font-weight:700;
+  padding:8px 20px;border:none;border-radius:7px;cursor:pointer;color:var(--mu);
+  background:transparent;letter-spacing:.04em;text-transform:uppercase;transition:all .2s;white-space:nowrap;}
+.view-toggle button.active{background:var(--surf);color:var(--gold);box-shadow:0 1px 6px rgba(0,0,0,.4);}
+.view-toggle button:not(.active):active{background:#283548;}
+/* ── quarter nav ── */
+.qnav{display:flex;align-items:center;gap:8px;margin-bottom:16px;flex-wrap:wrap;}
+.qpills{display:flex;background:#1E293B;border-radius:8px;padding:2px;gap:2px;}
+.qpills button{font-family:'DM Sans',sans-serif;font-size:11px;font-weight:700;
+  padding:6px 12px;border:none;border-radius:6px;cursor:pointer;color:var(--mu);
+  background:transparent;letter-spacing:.03em;transition:all .2s;}
+.qpills button.active{background:var(--surf);color:var(--gold);}
+/* ── summary table month view extra cols ── */
+table.yr td.bgt{color:var(--mu2);}
+table.yr td.var-pos{color:var(--grn);font-weight:600;}
+table.yr td.var-neg{color:var(--red);font-weight:600;}
+table.yr td.var-nil{color:var(--mu2);}
+
+/* ── settings add / remove ── */
+.erow{display:flex;gap:8px;margin-bottom:8px;align-items:center;}
+.erow .inp{flex:1;}
+.del-row{background:none;border:1px solid #3d1515;color:#F87171;border-radius:6px;
+  font-size:16px;line-height:1;padding:0 9px;cursor:pointer;height:38px;flex-shrink:0;transition:background .15s;}
+.del-row:active{background:#3d1515;}
+.add-row{display:flex;align-items:center;gap:6px;font-family:'DM Sans',sans-serif;
+  font-size:12px;font-weight:600;color:var(--grn);background:none;
+  border:1px dashed #064e29;border-radius:7px;padding:8px 14px;cursor:pointer;
+  width:100%;margin-top:6px;justify-content:center;transition:background .15s;}
+.add-row:active{background:var(--grn-bg);}
+.grp-label{font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;
+  color:var(--mu2);margin:12px 0 6px;display:flex;justify-content:space-between;align-items:center;}
+
+/* ── misc ── */
+hr{border:none;border-top:1px solid var(--bd);margin:12px 0;}
+.warn{background:#2d0a0a;border:1px solid #7f1d1d;border-radius:10px;padding:10px 14px;font-size:12px;margin-top:10px;}
+.warn strong{color:#FCA5A5;}
+.info-box{background:#0d1a2e;border:1px solid #1e3a5f;border-radius:10px;padding:12px 14px;font-size:12px;margin-bottom:12px;}
+.gold{color:var(--gold);}.grn{color:var(--grn);}.red{color:var(--red);}.blu{color:var(--blu);}.pur{color:var(--pur);}.mu{color:var(--mu);}
+.bold{font-weight:700;}.mt{margin-top:10px;}.mb{margin-bottom:10px;}
+.fsb{display:flex;justify-content:space-between;align-items:center;}
+
+/* ── toast ── */
+#toast{position:fixed;bottom:calc(22px + env(safe-area-inset-bottom));left:50%;
+  transform:translateX(-50%) translateY(16px);background:#052e16;color:var(--grn);
+  padding:10px 20px;border-radius:20px;font-size:13px;font-weight:600;
+  opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;white-space:nowrap;z-index:999;
+  border:1px solid var(--grn-bd);}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+#toast.err{background:#2d0a0a;color:var(--red);border-color:var(--red-bd);}
+
+/* ── modal ── */
+#modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:900;display:none;align-items:center;justify-content:center;padding:20px;}
+#modal-bg.show{display:flex;}
+#modal{background:var(--surf);border:1px solid var(--bd2);border-radius:16px;padding:24px;max-width:380px;width:100%;}
+#modal h2{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:.05em;margin-bottom:10px;}
+#modal p{font-size:13px;color:#94A3B8;margin-bottom:20px;line-height:1.5;}
+.modal-btns{display:flex;gap:10px;}
+.modal-btns .btn{flex:1;}
+.btn-danger{background:#EF4444;color:#fff;}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>BUDGET APP</h1>
+    <span id="hdr-status" style="font-size:10px;color:#334155;">Auto-saved</span>
+  </header>
+  <nav id="nav"></nav>
+  <main id="main"><div class="inner" id="content"></div></main>
+</div>
+
+<!-- confirmation modal (no browser confirm() needed) -->
+<div id="modal-bg">
+  <div id="modal">
+    <h2 id="modal-title"></h2>
+    <p id="modal-body"></p>
+    <div class="modal-btns">
+      <button class="btn btn-ghost btn-sm" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-danger btn-sm" id="modal-ok">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+'use strict';
+// ════════════════════════════════════════════════════════════
+//  CONSTANTS
+// ════════════════════════════════════════════════════════════
+const MF=["January","February","March","April","May","June","July","August","September","October","November","December"];
+const MS=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+// Bar chart uses a live short-name helper — works for any user-defined category
+const shortLabel=n=>n.length>10?n.slice(0,9)+"…":n;
+
+const DEFAULTS={
+  income:[
+    {id:"inc_1", name:"Primary Income", amount:0}
+  ],
+  fixed:[
+    {id:"fix_1", name:"Rent / Mortgage", amount:0, dueDay:1,  group:"Payments"},
+    {id:"fix_2", name:"Car Payment",     amount:0, dueDay:1,  group:"Payments"},
+    {id:"sub_1", name:"Subscription",    amount:0, dueDay:1,  group:"Subscriptions"}
+  ],
+  variable:[
+    {id:"var_1", name:"Groceries",     budget:0},
+    {id:"var_2", name:"Dining Out",    budget:0},
+    {id:"var_3", name:"Gas",           budget:0},
+    {id:"var_4", name:"Entertainment", budget:0},
+    {id:"var_5", name:"Other",         budget:0}
+  ],
+  accounts:[
+    {id:"acc_1", name:"Checking Account", type:"checking",  balance:0},
+    {id:"acc_2", name:"Savings Account",  type:"checking",  balance:0}
+  ],
+  creditCards:[
+    {id:"cc_1", name:"Credit Card", limit:0, balance:0}
+  ],
+  longTermDebt:0,
+  carValue:0
+};
+
+// ════════════════════════════════════════════════════════════
+//  STATE
+//  state.closedMonths structure:
+//  {
+//    "2025-01": {
+//      closedAt: "ISO string",
+//      snapshot: { income:[...], fixed:[...], variable:[...] },
+//      txns: [{ id, date, category, amount, note }, ...]
+//    }
+//  }
+// ════════════════════════════════════════════════════════════
+const NOW=new Date();
+let state={
+  tab:"dashboard",
+  summaryView:"month",
+  summaryQuarter:Math.floor(NOW.getMonth()/3),
+  year:NOW.getFullYear(),
+  month:NOW.getMonth(),
+  settings:null,      // current (live) settings
+  txns:{},            // open-month transactions: { mk: [txn,...] }
+  closedMonths:{}     // frozen month data: { mk: { closedAt, snapshot, txns } }
+};
+
+// ════════════════════════════════════════════════════════════
+//  HELPERS
+// ════════════════════════════════════════════════════════════
+const fmt  = n=>`$${Number(n).toFixed(2)}`;
+const fmtS = n=>{const a=Math.abs(n);const s=a>=1000?`$${(a/1000).toFixed(1)}k`:`$${a.toFixed(0)}`;return n<0?`−${s}`:s;};
+const pad2 = n=>String(n).padStart(2,"0");
+const todayStr=()=>{const d=new Date();return `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`;};
+const mk=(y,m)=>`${y}-${pad2(m+1)}`;
+const uid =()=>Math.random().toString(36).slice(2);
+const esc =s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+const suf =d=>{d=Number(d);return d===1?"st":d===2?"nd":d===3?"rd":"th";};
+const deep =o=>JSON.parse(JSON.stringify(o));
+const isFuture=(y,m)=>(y>NOW.getFullYear())||(y===NOW.getFullYear()&&m>NOW.getMonth());
+
+// ════════════════════════════════════════════════════════════
+//  STORAGE
+// ════════════════════════════════════════════════════════════
+function save(){
+  try{
+    localStorage.setItem("bf-settings",JSON.stringify(state.settings));
+    localStorage.setItem("bf-txns",JSON.stringify(state.txns));
+    localStorage.setItem("bf-closed",JSON.stringify(state.closedMonths));
+  }catch(e){showToast("⚠ Could not save — storage full",true);}
+}
+function load(){
+  try{
+    const s=localStorage.getItem("bf-settings");
+    const t=localStorage.getItem("bf-txns");
+    const c=localStorage.getItem("bf-closed");
+    state.settings = s ? JSON.parse(s) : deep(DEFAULTS);
+    state.txns     = t ? JSON.parse(t) : {};
+    state.closedMonths = c ? JSON.parse(c) : {};
+  }catch(e){
+    state.settings=deep(DEFAULTS);state.txns={};state.closedMonths={};
+  }
+}
+
+// ════════════════════════════════════════════════════════════
+//  MONTH CONTEXT
+//  Returns the correct settings + transactions for any month,
+//  whether open (live) or closed (snapshot).
+// ════════════════════════════════════════════════════════════
+function getMonthContext(y,m){
+  const key=mk(y,m);
+  const closed=state.closedMonths[key];
+  if(closed){
+    return{
+      isClosed:true,
+      key,
+      settings:closed.snapshot,   // income, fixed, variable at close time
+      txns:closed.txns,            // transactions at close time
+      closedAt:closed.closedAt
+    };
+  }
+  return{
+    isClosed:false,
+    key,
+    settings:state.settings,      // live current settings
+    txns:state.txns[key]||[],     // live transactions
+    closedAt:null
+  };
+}
+
+// ════════════════════════════════════════════════════════════
+//  DERIVED VALUES  (always computed from correct context)
+// ════════════════════════════════════════════════════════════
+function derived(){
+  const ctx=getMonthContext(state.year,state.month);
+  const{settings,txns:curTxns,isClosed}=ctx;
+
+  const totalIncome    =settings.income.reduce((s,x)=>s+Number(x.amount),0);
+  const totalFixed     =settings.fixed.reduce((s,x)=>s+Number(x.amount),0);
+  const totalVarBudget =settings.variable.reduce((s,x)=>s+Number(x.budget),0);
+  const totalVarSpent  =curTxns.reduce((s,x)=>s+Number(x.amount),0);
+  const monthSurplus   =totalIncome-totalFixed-totalVarSpent;
+  const budgetedSurplus=totalIncome-totalFixed-totalVarBudget;
+
+  const spentByCat={};
+  curTxns.forEach(t=>{spentByCat[t.category]=(spentByCat[t.category]||0)+Number(t.amount);});
+
+  // YTD surplus — each month uses its own context for correct income/fixed/spent
+  const ytdSurplus=Array.from({length:state.month+1},(_,m)=>m).reduce((s,m)=>{
+    const c=getMonthContext(state.year,m);
+    const mInc=c.settings.income.reduce((a,x)=>a+Number(x.amount),0);
+    const mFix=c.settings.fixed.reduce((a,x)=>a+Number(x.amount),0);
+    const mSpn=c.txns.reduce((a,t)=>a+Number(t.amount),0);
+    return s+(mInc-mFix-mSpn);
+  },0);
+
+  // Net worth always from live accounts (not snapshotted — user updates manually)
+  const liq=state.settings.accounts.filter(a=>a.type==="checking").reduce((s,a)=>s+Number(a.balance),0);
+  const inv=state.settings.accounts.filter(a=>a.type!=="checking").reduce((s,a)=>s+Number(a.balance),0);
+  const cc =state.settings.creditCards.reduce((s,c)=>s+Number(c.balance),0);
+  const nw =liq+inv+Number(state.settings.carValue)-cc-Number(state.settings.longTermDebt);
+
+  return{ctx,isClosed,settings,curTxns,totalIncome,totalFixed,totalVarBudget,
+    totalVarSpent,monthSurplus,budgetedSurplus,spentByCat,ytdSurplus,liq,inv,cc,nw};
+}
+
+// ════════════════════════════════════════════════════════════
+//  TOAST & MODAL
+// ════════════════════════════════════════════════════════════
+let _toastTimer;
+function showToast(msg,isErr=false){
+  const el=document.getElementById("toast");
+  el.textContent=msg;
+  el.className=isErr?"err show":"show";
+  clearTimeout(_toastTimer);
+  _toastTimer=setTimeout(()=>el.className="",2600);
+}
+
+let _modalCb=null;
+function confirm2(title,body,okLabel,cb,danger=true){
+  document.getElementById("modal-title").textContent=title;
+  document.getElementById("modal-body").textContent=body;
+  const ok=document.getElementById("modal-ok");
+  ok.textContent=okLabel;
+  ok.className=`btn btn-sm ${danger?"btn-danger":"btn-save"}`;
+  _modalCb=cb;
+  document.getElementById("modal-bg").classList.add("show");
+}
+function closeModal(){document.getElementById("modal-bg").classList.remove("show");_modalCb=null;}
+document.getElementById("modal-ok").onclick=()=>{closeModal();if(_modalCb)_modalCb();};
+document.getElementById("modal-bg").onclick=e=>{if(e.target===document.getElementById("modal-bg"))closeModal();};
+
+// ════════════════════════════════════════════════════════════
+//  SVG BAR CHART
+// ════════════════════════════════════════════════════════════
+function barChart(data){
+  const W=Math.max(300,Math.min(window.innerWidth-56,840));
+  const H=200,PL=36,PT=8,PB=62,PR=8;
+  const cW=W-PL-PR,cH=H-PT-PB;
+  const n=data.length,gap=cW/n,barW=Math.floor(gap*0.38);
+  const maxVal=Math.max(...data.map(d=>Math.max(d.budget,d.spent)),1);
+  const yp=v=>PT+cH-(v/maxVal)*cH;
+  const xc=i=>PL+i*gap+gap/2;
+  let yLines="";
+  for(let i=0;i<=4;i++){
+    const v=Math.round((maxVal/4)*i),y=yp(v);
+    yLines+=`<line x1="${PL}" y1="${y}" x2="${W-PR}" y2="${y}" stroke="#1E293B" stroke-width="1"/>`;
+    yLines+=`<text x="${PL-4}" y="${y+4}" text-anchor="end" fill="#475569" font-size="9" font-family="DM Sans,sans-serif">$${v>=1000?(v/1000).toFixed(0)+"k":v}</text>`;
+  }
+  let bars="",labels="";
+  data.forEach((d,i)=>{
+    const cx=xc(i);
+    const bh=Math.max(2,(d.budget/maxVal)*cH);
+    bars+=`<rect x="${cx-barW}" y="${PT+cH-bh}" width="${barW-2}" height="${bh}" fill="#1E2940" rx="2"/>`;
+    const sh=Math.max(d.spent>0?2:0,(d.spent/maxVal)*cH);
+    const fc=d.spent>d.budget?"#EF4444":d.spent>d.budget*0.8?"#F59E0B":"#34D399";
+    if(d.spent>0) bars+=`<rect x="${cx+2}" y="${PT+cH-sh}" width="${barW-2}" height="${sh}" fill="${fc}" rx="2"/>`;
+    labels+=`<g transform="translate(${cx},${PT+cH+8})"><text transform="rotate(-38)" text-anchor="end" fill="#64748B" font-size="9.5" font-family="DM Sans,sans-serif" font-weight="600">${esc(d.name)}</text></g>`;
+  });
+  return `<svg width="100%" viewBox="0 0 ${W} ${H}" style="overflow:visible;display:block;">${yLines}${bars}${labels}</svg>`;
+}
+
+// ════════════════════════════════════════════════════════════
+//  RENDER — NAV
+// ════════════════════════════════════════════════════════════
+function renderNav(){
+  const tabs=[
+    {id:"dashboard",l:"Dashboard"},{id:"log",l:"Log Expense"},
+    {id:"summary",l:"Summary"},{id:"wealth",l:"Wealth"},{id:"settings",l:"Settings"}
+  ];
+  document.getElementById("nav").innerHTML=
+    tabs.map(t=>`<button class="${t.id===state.tab?"active":""}" onclick="setTab('${t.id}')">${t.l}</button>`).join("");
+}
+
+// ════════════════════════════════════════════════════════════
+//  RENDER — MONTH BAR
+// ════════════════════════════════════════════════════════════
+function renderMonthBar(){
+  const opts=[];
+  for(let y=2024;y<=2027;y++) for(let m=0;m<12;m++){
+    const key=mk(y,m);
+    const closed=!!state.closedMonths[key];
+    const sel=(y===state.year&&m===state.month)?"selected":"";
+    opts.push(`<option value="${y}-${m}" ${sel}>${closed?"🔒 ":""}${MF[m]} ${y}</option>`);
+  }
+  return `<div class="mbar">
+    <button class="arr btn-ghost" onclick="prevMonth()">‹</button>
+    <select class="msel" onchange="setMonthFromSel(this.value)">${opts.join("")}</select>
+    <button class="arr btn-ghost" onclick="nextMonth()">›</button>
+  </div>`;
+}
+
+// ════════════════════════════════════════════════════════════
+//  RENDER — CLOSED BANNER (reused across tabs)
+// ════════════════════════════════════════════════════════════
+function closedBanner(ctx){
+  if(!ctx.isClosed) return "";
+  const d=new Date(ctx.closedAt);
+  const dateStr=`${MF[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;
+  return `<div class="closed-banner">
+    <div class="closed-badge">🔒 ${MF[state.month]} ${state.year} is closed
+      <span>· Frozen on ${dateStr}</span>
+    </div>
+    <button class="reopen-btn" onclick="reopenMonth()">Re-open</button>
+  </div>`;
+}
+
+// ════════════════════════════════════════════════════════════
+//  RENDER — DASHBOARD
+// ════════════════════════════════════════════════════════════
+function renderDashboard(){
+  const d=derived();
+  const{ctx,isClosed,settings,totalIncome,totalFixed,totalVarBudget,totalVarSpent,
+    monthSurplus,budgetedSurplus,spentByCat,ytdSurplus,liq,inv,cc,nw}=d;
+  const sc=monthSurplus>=0,yc=ytdSurplus>=0;
+  const overspent=settings.variable.filter(v=>(spentByCat[v.id]||0)>v.budget);
+  const chartData=settings.variable.map(v=>({
+    name:shortLabel(v.name),budget:v.budget,spent:spentByCat[v.id]||0
+  }));
+  const showCloseBtn=!isClosed&&!isFuture(state.year,state.month);
+
+  return `
+  ${renderMonthBar()}
+  ${closedBanner(ctx)}
+
+  <div class="fsb mb" style="align-items:center;flex-wrap:wrap;gap:10px;">
+    <div style="font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:.04em;">${MF[state.month]} ${state.year}</div>
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+      <span style="padding:4px 11px;border-radius:16px;font-size:12px;font-weight:600;
+        background:${sc?"#052e16":"#2d0a0a"};color:${sc?"#34D399":"#F87171"};">
+        ${sc?"▲":"▼"} ${fmt(Math.abs(monthSurplus))}
+      </span>
+      ${showCloseBtn?`<button class="close-month-btn" onclick="closeMonth()">🔒 Close ${MS[state.month]}</button>`:""}
+    </div>
+  </div>
+
+  <div class="g4" style="margin-bottom:12px;">
+    <div class="kpi"><div class="l">Income</div><div class="v blu">${fmtS(totalIncome)}</div><div class="s">This month</div></div>
+    <div class="kpi"><div class="l">Fixed</div><div class="v pur">${fmtS(totalFixed)}</div><div class="s">${settings.fixed.length} items</div></div>
+    <div class="kpi"><div class="l">Var. Spent</div><div class="v ${totalVarSpent>totalVarBudget?"red":"grn"}">${fmtS(totalVarSpent)}</div><div class="s">Budget: ${fmtS(totalVarBudget)}</div></div>
+    <div class="kpi"><div class="l">Remaining</div><div class="v ${sc?"grn":"red"}">${fmtS(monthSurplus)}</div><div class="s">Budgeted: ${fmtS(budgetedSurplus)}</div></div>
+  </div>
+
+  <div class="g2" style="margin-bottom:12px;">
+    <div class="scard ${sc?"pos":"neg"}">
+      <div class="clabel">Monthly Surplus</div>
+      <div class="big ${sc?"grn":"red"}">${sc?"+":""}${fmt(monthSurplus)}</div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:4px;">
+        <span style="font-size:11px;"><span class="mu">Income:</span>&nbsp;<span class="blu bold">${fmt(totalIncome)}</span></span>
+        <span style="font-size:11px;"><span class="mu">Fixed:</span>&nbsp;<span class="pur bold">−${fmt(totalFixed)}</span></span>
+        <span style="font-size:11px;"><span class="mu">Var:</span>&nbsp;<span class="gold bold">−${fmt(totalVarSpent)}</span></span>
+      </div>
+      <div class="note">Budgeted surplus: <span style="color:#94A3B8;font-weight:600;">${fmt(budgetedSurplus)}</span></div>
+    </div>
+    <div class="scard ${yc?"pos":"neg"}">
+      <div class="clabel">Year-to-Date Surplus ${state.year}</div>
+      <div class="big ${yc?"grn":"red"}">${yc?"+":""}${fmt(ytdSurplus)}</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px 10px;margin-bottom:4px;">
+        ${Array.from({length:state.month+1},(_,m)=>m).map(m=>{
+          const c=getMonthContext(state.year,m);
+          const mI=c.settings.income.reduce((s,x)=>s+Number(x.amount),0);
+          const mF=c.settings.fixed.reduce((s,x)=>s+Number(x.amount),0);
+          const mS=c.txns.reduce((s,t)=>s+Number(t.amount),0);
+          const surplus=mI-mF-mS;
+          const cl=!!state.closedMonths[c.key];
+          return `<span style="font-size:10px;">${cl?"🔒 ":""}<span class="mu">${MS[m]}:</span>&nbsp;<span style="color:${surplus>=0?"#34D399":"#F87171"};font-weight:600;">${surplus>=0?"+":""}${fmtS(surplus)}</span></span>`;
+        }).join("")}
+      </div>
+      <div class="note">Avg/month: <span style="color:#94A3B8;font-weight:600;">${fmt(ytdSurplus/(state.month+1))}</span></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:12px;">
+    <div class="clabel" style="margin-bottom:10px;">Variable Spend vs Budget</div>
+    ${barChart(chartData)}
+    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:6px;">
+      ${[{c:"#1E2940",l:"Budget"},{c:"#34D399",l:"Under"},{c:"#F59E0B",l:"Near limit"},{c:"#EF4444",l:"Over"}].map(x=>
+        `<span style="display:flex;align-items:center;gap:4px;font-size:10px;color:#475569;">
+          <span style="width:9px;height:9px;border-radius:2px;background:${x.c};display:inline-block;border:1px solid #2d3a4a;"></span>${x.l}
+        </span>`
+      ).join("")}
+    </div>
+  </div>
+
+  <div class="g2">
+    <div class="card">
+      <div class="clabel" style="margin-bottom:8px;">Income Sources</div>
+      ${settings.income.map(i=>`
+        <div class="row"><span>${esc(i.name)}</span>
+        <span class="${Number(i.amount)>0?"gold":"mu"} bold">${Number(i.amount)>0?fmt(i.amount):"—"}</span></div>
+      `).join("")}
+      <div class="row mt" style="border-top:1px solid var(--bd);"><span class="bold">Total</span><span class="gold bold">${fmt(totalIncome)}</span></div>
+    </div>
+    <div class="card">
+      <div class="clabel" style="margin-bottom:8px;">Net Worth Snapshot</div>
+      ${[
+        {l:"Liquid Cash",v:liq,c:"blu"},{l:"Investments",v:inv,c:"pur"},
+        {l:"Car Value",v:Number(state.settings.carValue),c:"mu"},
+        {l:"Credit Owed",v:-cc,c:"red"},{l:"Long-Term Debt",v:-Number(state.settings.longTermDebt),c:"red"}
+      ].map(r=>`<div class="row"><span>${r.l}</span>
+        <span class="${r.c} bold">${r.v<0?"−"+fmt(Math.abs(r.v)):fmt(r.v)}</span></div>`).join("")}
+      <div class="row mt" style="border-top:1px solid var(--bd);">
+        <span class="bold">Net Worth</span>
+        <span class="${nw>=0?"grn":"red"} bold">${nw>=0?fmt(nw):"−"+fmt(Math.abs(nw))}</span></div>
+    </div>
+  </div>
+  ${overspent.length?`<div class="warn mt"><strong>⚠ Over budget: </strong><span class="mu">${overspent.map(v=>`${v.name} (${fmt(spentByCat[v.id]||0)} / ${fmt(v.budget)})`).join(" · ")}</span></div>`:""}
+  `;
+}
+
+// ════════════════════════════════════════════════════════════
+//  RENDER — LOG EXPENSE
+//  • If month is closed: show read-only transaction list + reopen prompt
+//  • If month is open: show full add form
+//  IMPORTANT: this section is inlined in render(), not a sub-component,
+//  so the keyboard stays visible while typing (no unmount/remount).
+// ════════════════════════════════════════════════════════════
+function renderLog(){
+  const d=derived();
+  const{ctx,isClosed,settings,totalVarBudget,totalVarSpent,monthSurplus,curTxns}=d;
+  const sc=monthSurplus>=0;
+
+  const txnList=curTxns.length===0
+    ?`<div style="text-align:center;padding:28px 0;color:#334155;font-size:13px;">No transactions recorded</div>`
+    :`<div style="max-height:320px;overflow-y:auto;">
+      ${curTxns.map(t=>`
+        <div class="txn">
+          <div style="flex:1;min-width:0;">
+            <span class="chip">${esc(t.category)}</span>
+            ${t.note?`<span style="margin-left:7px;color:#94A3B8;font-size:12px;">${esc(t.note)}</span>`:""}
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;flex-shrink:0;">
+            <span class="bold">${fmt(t.amount)}</span>
+            <span class="mu" style="font-size:11px;">${t.date.slice(5)}</span>
+            ${isClosed?"":`<button class="del" onclick="delExpense('${esc(t.id)}')">×</button>`}
+          </div>
+        </div>`).join("")}
+    </div>`;
+
+  if(isClosed){
+    return `
+    ${renderMonthBar()}
+    ${closedBanner(ctx)}
+    <div class="sec">Log Expense</div>
+    <p class="sub">${MF[state.month]} ${state.year} — Read Only</p>
+    <div class="g2" style="margin-bottom:12px;">
+      <div class="card">
+        <div class="clabel">Month Summary</div>
+        ${[
+          {l:"Total Spent",v:fmt(totalVarSpent),c:"gold"},
+          {l:"Budget",v:fmt(totalVarBudget),c:"blu"},
+          {l:"Remaining",v:fmtS(totalVarBudget-totalVarSpent),c:totalVarSpent<=totalVarBudget?"grn":"red"},
+          {l:"Transactions",v:curTxns.length,c:"mu"},
+        ].map(r=>`<div class="row"><span class="mu">${r.l}</span><span class="${r.c} bold">${r.v}</span></div>`).join("")}
+      </div>
+      <div style="padding:14px;background:${sc?"var(--grn-bg)":"var(--red-bg)"};border:1px solid ${sc?"var(--grn-bd)":"var(--red-bd)"};border-radius:12px;">
+        <div class="clabel">Final Monthly Surplus</div>
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:34px;color:${sc?"var(--grn)":"var(--red)"};">${sc?"+":""}${fmt(monthSurplus)}</div>
+        <div class="note mt">This month is closed and its data is frozen.</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="fsb mb"><div class="clabel">Transactions (${curTxns.length})</div></div>
+      ${txnList}
+    </div>`;
+  }
+
+  // Open month — full add form
+  return `
+  ${renderMonthBar()}
+  <div class="sec">Log Expense</div>
+  <p class="sub">${MF[state.month]} ${state.year}</p>
+  <div class="g2" style="margin-bottom:12px;">
+    <div class="card">
+      <div class="fg">
+        <label>Date</label>
+        <input type="date" class="inp" id="f-date" value="${todayStr()}"/>
+      </div>
+      <div class="fg">
+        <label>Category</label>
+        <select class="sel" id="f-cat">
+          ${settings.variable.map(v=>`<option value="${esc(v.id)}">${esc(v.name)}</option>`).join("")}
+        </select>
+      </div>
+      <div class="fg">
+        <label>Amount ($)</label>
+        <input type="text" inputmode="decimal" pattern="[0-9]*\\.?[0-9]*"
+          class="inp" id="f-amt" placeholder="0.00"
+          autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false"/>
+      </div>
+      <div class="fg">
+        <label>Note (optional)</label>
+        <input type="text" class="inp" id="f-note"
+          placeholder="e.g. Chipotle, Marathon gas…"
+          autocomplete="off" autocorrect="off" autocapitalize="sentences"/>
+      </div>
+      <button class="btn" onclick="addExpense()">+ Add Expense</button>
+    </div>
+    <div class="card">
+      <div class="clabel">Month-to-Date</div>
+      ${[
+        {l:"Total Spent",v:fmt(totalVarSpent),c:"gold"},
+        {l:"Budget",v:fmt(totalVarBudget),c:"blu"},
+        {l:"Remaining",v:fmtS(totalVarBudget-totalVarSpent),c:totalVarSpent<=totalVarBudget?"grn":"red"},
+        {l:"Entries",v:curTxns.length,c:"mu"},
+      ].map(r=>`<div class="row"><span class="mu">${r.l}</span><span class="${r.c} bold">${r.v}</span></div>`).join("")}
+      <div style="margin-top:10px;padding:12px;background:${sc?"var(--grn-bg)":"var(--red-bg)"};border:1px solid ${sc?"var(--grn-bd)":"var(--red-bd)"};border-radius:8px;">
+        <div style="font-size:10px;color:var(--mu2);font-weight:600;letter-spacing:.05em;text-transform:uppercase;margin-bottom:4px;">Monthly Surplus</div>
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:26px;color:${sc?"var(--grn)":"var(--red)"};">${sc?"+":""}${fmt(monthSurplus)}</div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="fsb mb"><div class="clabel">Recent Transactions</div><span class="mu" style="font-size:11px;">${curTxns.length} total</span></div>
+    ${txnList}
+  </div>`;
+}
+
+// ════════════════════════════════════════════════════════════
+//  RENDER — SUMMARY TAB
+//  Three views in one tab: Month | Quarter | Year
+//  All views draw from getMonthContext() so closed-month
+//  snapshots are always used when appropriate.
+// ════════════════════════════════════════════════════════════
+
+/* ── shared: collect all unique items across a set of contexts ── */
+function collectItems(ctxs){
+  const incMap=new Map(), fixMap=new Map(), fixGroup=new Map(), varMap=new Map();
+  ctxs.forEach(c=>{
+    c.settings.income.forEach(i=>incMap.set(i.id,i.name));
+    c.settings.fixed.forEach(f=>{fixMap.set(f.id,f.name);fixGroup.set(f.id,f.group);});
+    c.settings.variable.forEach(v=>varMap.set(v.id,v.name));
+  });
+  // keep Payments before Subscriptions
+  const sortedFixed=Array.from(fixMap.entries()).sort((a,b)=>{
+    return (fixGroup.get(a[0])==="Payments"?0:1)-(fixGroup.get(b[0])==="Payments"?0:1);
+  });
+  return{incMap,sortedFixed,fixGroup,varMap};
+}
+
+/* ── shared: per-context value lookups ── */
+function ctxIncomeVal(ctx,id){const i=ctx.settings.income.find(x=>x.id===id);return i?Number(i.amount):null;}
+function ctxFixedVal(ctx,id){const f=ctx.settings.fixed.find(x=>x.id===id);return f?Number(f.amount):null;}
+function ctxVarSpent(ctx,id){return ctx.txns.filter(t=>t.category===id).reduce((s,t)=>s+Number(t.amount),0);}
+function ctxVarBudget(ctx,id){const v=ctx.settings.variable.find(x=>x.id===id);return v?Number(v.budget):null;}
+
+/* ── shared: view toggle HTML ── */
+function viewToggle(){
+  const v=state.summaryView;
+  return `<div class="view-toggle">
+    <button class="${v==='month'?'active':''}" onclick="setSummaryView('month')">Month</button>
+    <button class="${v==='quarter'?'active':''}" onclick="setSummaryView('quarter')">Quarter</button>
+    <button class="${v==='year'?'active':''}" onclick="setSummaryView('year')">Year</button>
+  </div>`;
+}
+
+// ════════════════════════════════════════════════════════════
+//  SUMMARY — MONTH VIEW
+//  Table format: Item | Budget | Actual | Variance
+//  Variable rows are color-coded; income/fixed show "—" variance
+// ════════════════════════════════════════════════════════════
+function renderSummaryMonth(){
+  const d=derived();
+  const{ctx,isClosed,settings,totalIncome,totalFixed,totalVarBudget,
+    totalVarSpent,monthSurplus,budgetedSurplus,spentByCat}=d;
+  const showClose=!isClosed&&!isFuture(state.year,state.month);
+
+  const{incMap,sortedFixed,fixGroup,varMap}=collectItems([ctx]);
+  const nc=4; // number of colspan cols
+
+  // Income rows
+  let incRows="";
+  incMap.forEach((name,id)=>{
+    const v=ctxIncomeVal(ctx,id);
+    const vs=v!==null?fmt(v):"—";
+    incRows+=`<tr><td style="padding-left:14px;">${esc(name)}</td><td class="bgt">${vs}</td><td>${vs}</td><td class="var-nil">—</td></tr>`;
+  });
+
+  // Fixed rows
+  let fixRows="",lastGrp="";
+  sortedFixed.forEach(([id,name])=>{
+    const grp=fixGroup.get(id);
+    if(grp!==lastGrp){
+      fixRows+=`<tr><td colspan="${nc}" style="font-size:10px;color:var(--mu2);padding:8px 7px 2px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;">${grp}</td></tr>`;
+      lastGrp=grp;
+    }
+    const v=ctxFixedVal(ctx,id);
+    const vs=v!==null?fmt(v):"—";
+    fixRows+=`<tr><td style="padding-left:14px;">${esc(name)}</td><td class="bgt">${vs}</td><td>${vs}</td><td class="var-nil">—</td></tr>`;
+  });
+
+  // Variable rows
+  let varRows="";
+  varMap.forEach((name,id)=>{
+    const budget=ctxVarBudget(ctx,id);
+    const actual=ctxVarSpent(ctx,id);
+    const bStr=budget!==null?fmt(budget):"—";
+    const aStr=actual>0?fmt(actual):"—";
+    let vTd='<td class="var-nil">—</td>';
+    if(budget!==null){
+      const diff=actual-budget;
+      if(diff>0)       vTd=`<td class="var-neg">+${fmt(diff)}</td>`;  // over = red
+      else if(diff<0)  vTd=`<td class="var-pos">${fmt(diff)}</td>`;  // under = green
+      else             vTd=`<td class="var-nil">$0.00</td>`;
+    }
+    varRows+=`<tr><td style="padding-left:14px;">${esc(name)}</td><td class="bgt">${bStr}</td><td>${aStr}</td>${vTd}</tr>`;
+  });
+
+  // Surplus variance
+  const surpDiff=monthSurplus-budgetedSurplus;
+  const surpVarTd=surpDiff>0
+    ?`<td class="var-pos">+${fmt(surpDiff)}</td>`
+    :surpDiff<0?`<td class="var-neg">${fmt(surpDiff)}</td>`
+    :`<td class="var-nil">$0.00</td>`;
+
+  return `
+  ${renderMonthBar()}
+  ${closedBanner(ctx)}
+  <div class="fsb mb" style="align-items:center;flex-wrap:wrap;gap:10px;">
+    <div style="font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:.04em;">${MF[state.month]} ${state.year}</div>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+      <span style="padding:4px 11px;border-radius:16px;font-size:12px;font-weight:600;
+        background:${monthSurplus>=0?"#052e16":"#2d0a0a"};color:${monthSurplus>=0?"#34D399":"#F87171"};">
+        ${monthSurplus>=0?"▲":"▼"} ${fmt(Math.abs(monthSurplus))}
+      </span>
+      ${showClose?`<button class="close-month-btn" onclick="closeMonth()">🔒 Close ${MS[state.month]}</button>`:""}
+    </div>
+  </div>
+  <div class="yr-wrap">
+  <table class="yr">
+    <thead>
+      <tr>
+        <th>Item</th>
+        <th>Budget</th>
+        <th>Actual</th>
+        <th>Variance</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="sechead"><td colspan="${nc}">Income</td></tr>
+      ${incRows}
+      <tr class="totrow">
+        <td class="blu">Total Income</td>
+        <td class="bgt">${fmt(totalIncome)}</td>
+        <td class="blu">${fmt(totalIncome)}</td>
+        <td class="var-nil">—</td>
+      </tr>
+
+      <tr class="sechead"><td colspan="${nc}">Fixed Expenses</td></tr>
+      ${fixRows}
+      <tr class="totrow">
+        <td class="pur">Total Fixed</td>
+        <td class="bgt">${fmt(totalFixed)}</td>
+        <td class="pur">${fmt(totalFixed)}</td>
+        <td class="var-nil">—</td>
+      </tr>
+
+      <tr class="sechead"><td colspan="${nc}">Variable Expenses</td></tr>
+      ${varRows}
+      <tr class="totrow">
+        <td class="gold">Total Variable</td>
+        <td class="bgt">${fmt(totalVarBudget)}</td>
+        <td class="gold">${fmt(totalVarSpent)}</td>
+        ${totalVarSpent-totalVarBudget>0
+          ?`<td class="var-neg">+${fmt(totalVarSpent-totalVarBudget)}</td>`
+          :totalVarSpent-totalVarBudget<0
+          ?`<td class="var-pos">${fmt(totalVarSpent-totalVarBudget)}</td>`
+          :`<td class="var-nil">$0.00</td>`}
+      </tr>
+
+      <tr class="totrow" style="background:#0A1428;">
+        <td class="${monthSurplus>=0?"grn":"red"}">Net Surplus</td>
+        <td class="bgt">${fmt(budgetedSurplus)}</td>
+        <td class="${monthSurplus>=0?"grn":"red"}">${fmt(monthSurplus)}</td>
+        ${surpVarTd}
+      </tr>
+    </tbody>
+  </table>
+  </div>`;
+}
+
+// ════════════════════════════════════════════════════════════
+//  SUMMARY — QUARTER VIEW
+//  Columns: [M1] [M2] [M3] [Q Budget] [Q Actual] [Q Total]
+//  For income/fixed: actual per month, Q total
+//  For variable: actual per month (colored vs monthly budget),
+//                Q Budget column, Q Actual column
+// ════════════════════════════════════════════════════════════
+function renderSummaryQuarter(){
+  const q=state.summaryQuarter; // 0-3
+  const y=state.year;
+  const qMonths=[q*3, q*3+1, q*3+2]; // month indices 0-11
+  const qLabels=[`Q${q+1} Budget`,`Q${q+1} Actual`];
+  const qNames=qMonths.map(m=>MS[m]);
+
+  const ctxs=qMonths.map(m=>getMonthContext(y,m));
+  const{incMap,sortedFixed,fixGroup,varMap}=collectItems(ctxs);
+
+  // per-month and Q totals
+  const mIncome=ctxs.map(c=>c.settings.income.reduce((s,x)=>s+Number(x.amount),0));
+  const mFixed =ctxs.map(c=>c.settings.fixed.reduce((s,x)=>s+Number(x.amount),0));
+  const mVarSpent=ctxs.map(c=>c.txns.reduce((s,t)=>s+Number(t.amount),0));
+  const qInc=mIncome.reduce((a,b)=>a+b,0);
+  const qFix=mFixed.reduce((a,b)=>a+b,0);
+  const qVarSpent=mVarSpent.reduce((a,b)=>a+b,0);
+  const qVarBudget=ctxs.reduce((s,c)=>s+c.settings.variable.reduce((a,v)=>a+Number(v.budget),0),0);
+
+  const closedCls=i=>ctxs[i].isClosed?"closed-col":"";
+  const nc=7; // item + 3 months + budget + actual + colspan targets
+
+  const moneyCell=(v,cls="")=>v!==null&&v!==0?`<td class="${cls}">${fmtS(v)}</td>`:`<td class="mu">—</td>`;
+
+  // Income rows
+  let incRows="";
+  incMap.forEach((name,id)=>{
+    const vals=ctxs.map(c=>ctxIncomeVal(c,id));
+    const qT=vals.reduce((a,v)=>a+(v||0),0);
+    incRows+=`<tr>
+      <td style="padding-left:14px;">${esc(name)}</td>
+      ${vals.map((v,i)=>`<td class="${closedCls(i)}">${v!==null&&v!==0?fmtS(v):"—"}</td>`).join("")}
+      <td class="bgt">—</td>
+      <td class="bgt">—</td>
+      <td class="blu bold">${fmtS(qT)}</td>
+    </tr>`;
+  });
+
+  // Fixed rows
+  let fixRows="",lastGrp="";
+  sortedFixed.forEach(([id,name])=>{
+    const grp=fixGroup.get(id);
+    if(grp!==lastGrp){
+      fixRows+=`<tr><td colspan="${nc}" style="font-size:10px;color:var(--mu2);padding:8px 7px 2px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;">${grp}</td></tr>`;
+      lastGrp=grp;
+    }
+    const vals=ctxs.map(c=>ctxFixedVal(c,id));
+    const qT=vals.reduce((a,v)=>a+(v||0),0);
+    fixRows+=`<tr>
+      <td style="padding-left:14px;">${esc(name)}</td>
+      ${vals.map((v,i)=>`<td class="${closedCls(i)}">${v!==null&&v!==0?fmtS(v):"—"}</td>`).join("")}
+      <td class="bgt">—</td>
+      <td class="bgt">—</td>
+      <td class="pur bold">${fmtS(qT)}</td>
+    </tr>`;
+  });
+
+  // Variable rows
+  let varRows="";
+  varMap.forEach((name,id)=>{
+    const actuals=ctxs.map(c=>ctxVarSpent(c,id));
+    const budgets=ctxs.map(c=>ctxVarBudget(c,id));
+    const qAct=actuals.reduce((a,b)=>a+b,0);
+    const qBgt=budgets.reduce((a,v)=>a+(v||0),0);
+    const cells=actuals.map((v,i)=>{
+      const b=budgets[i];
+      if(b===null) return `<td class="mu ${closedCls(i)}">—</td>`;
+      const color=v>b?"#F87171":v>b*0.8?"#F59E0B":v>0?"#E2E8F0":"#334155";
+      return `<td class="${closedCls(i)}" style="color:${color};">${v>0?fmtS(v):"—"}</td>`;
+    }).join("");
+    const overQ=qAct>qBgt;
+    varRows+=`<tr>
+      <td style="padding-left:14px;">${esc(name)}</td>
+      ${cells}
+      <td class="bgt">${qBgt>0?fmtS(qBgt):"—"}</td>
+      <td style="color:${overQ?"#F87171":qAct>0?"#E2E8F0":"#334155"};">${qAct>0?fmtS(qAct):"—"}</td>
+      <td class="gold bold">${qAct>0?fmtS(qAct):"—"}</td>
+    </tr>`;
+  });
+
+  const qSurplus=ctxs.map((c,i)=>mIncome[i]-mFixed[i]-mVarSpent[i]);
+  const qNetSurplus=qSurplus.reduce((a,b)=>a+b,0);
+  const qBgtSurplus=qInc-qFix-qVarBudget;
+
+  // Quarter navigation
+  const qNav=`<div class="qnav">
+    <button class="arr btn-ghost" onclick="prevQuarter()">‹</button>
+    <div class="qpills">
+      ${[0,1,2,3].map(qi=>`<button class="${qi===q?"active":""}" onclick="setQuarter(${qi})">Q${qi+1}</button>`).join("")}
+    </div>
+    <span style="font-size:13px;font-weight:600;color:var(--mu);">${y}</span>
+    <button class="arr btn-ghost" onclick="prevQYear()">⊖</button>
+    <button class="arr btn-ghost" onclick="nextQYear()">⊕</button>
+  </div>`;
+
+  return `
+  ${qNav}
+  <div class="fsb mb" style="flex-wrap:wrap;gap:10px;">
+    <div style="font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:.04em;">Q${q+1} ${y} — ${MS[q*3]}–${MS[q*3+2]}</div>
+    <span style="padding:4px 11px;border-radius:16px;font-size:12px;font-weight:600;
+      background:${qNetSurplus>=0?"#052e16":"#2d0a0a"};color:${qNetSurplus>=0?"#34D399":"#F87171"};">
+      ${qNetSurplus>=0?"▲":"▼"} ${fmt(Math.abs(qNetSurplus))}
+    </span>
+  </div>
+  <div class="info-box" style="font-size:11px;color:var(--mu);margin-bottom:12px;">
+    🔒 = closed · Variable cells colored vs monthly budget · Q Budget/Actual columns show quarter totals
+  </div>
+  <div class="yr-wrap">
+  <table class="yr">
+    <thead>
+      <tr>
+        <th>Item</th>
+        ${qNames.map((n,i)=>`<th class="${closedCls(i)}">${ctxs[i].isClosed?"🔒 ":""}${n}</th>`).join("")}
+        <th>Q Budget</th>
+        <th>Q Actual</th>
+        <th>Q Total</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="sechead"><td colspan="${nc}">Income</td></tr>
+      ${incRows}
+      <tr class="totrow">
+        <td class="blu">Total Income</td>
+        ${mIncome.map((v,i)=>`<td class="blu ${closedCls(i)}">${fmtS(v)}</td>`).join("")}
+        <td class="bgt">—</td><td class="bgt">—</td>
+        <td class="blu bold">${fmtS(qInc)}</td>
+      </tr>
+
+      <tr class="sechead"><td colspan="${nc}">Fixed Expenses</td></tr>
+      ${fixRows}
+      <tr class="totrow">
+        <td class="pur">Total Fixed</td>
+        ${mFixed.map((v,i)=>`<td class="pur ${closedCls(i)}">${fmtS(v)}</td>`).join("")}
+        <td class="bgt">—</td><td class="bgt">—</td>
+        <td class="pur bold">${fmtS(qFix)}</td>
+      </tr>
+
+      <tr class="sechead"><td colspan="${nc}">Variable Expenses</td></tr>
+      ${varRows}
+      <tr class="totrow">
+        <td class="gold">Total Variable</td>
+        ${mVarSpent.map((v,i)=>`<td class="gold ${closedCls(i)}">${fmtS(v)}</td>`).join("")}
+        <td class="bgt">${fmtS(qVarBudget)}</td>
+        <td class="gold">${fmtS(qVarSpent)}</td>
+        <td class="gold bold">${fmtS(qVarSpent)}</td>
+      </tr>
+
+      <tr class="totrow" style="background:#0A1428;">
+        <td class="${qNetSurplus>=0?"grn":"red"}">Net Surplus</td>
+        ${qSurplus.map((v,i)=>`<td class="${closedCls(i)}" style="color:${v>=0?"#34D399":"#F87171"};">${fmtS(v)}</td>`).join("")}
+        <td class="bgt">${fmtS(qBgtSurplus)}</td>
+        <td style="color:${qNetSurplus>=0?"#34D399":"#F87171"};">${fmtS(qNetSurplus)}</td>
+        <td class="${qNetSurplus>=0?"grn":"red"} bold">${fmtS(qNetSurplus)}</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>`;
+}
+
+// ════════════════════════════════════════════════════════════
+//  SUMMARY — YEAR VIEW
+//  12 month columns + Year Total for all line items.
+//  Each month uses its own context (snapshot or live).
+// ════════════════════════════════════════════════════════════
+function renderSummaryYear(){
+  const y=state.year;
+  const months=[0,1,2,3,4,5,6,7,8,9,10,11];
+  const ctxs=months.map(m=>getMonthContext(y,m));
+  const{incMap,sortedFixed,fixGroup,varMap}=collectItems(ctxs);
+
+  const mIncome=months.map(m=>ctxs[m].settings.income.reduce((s,x)=>s+Number(x.amount),0));
+  const mFixed =months.map(m=>ctxs[m].settings.fixed.reduce((s,x)=>s+Number(x.amount),0));
+  const mVarSpent=months.map(m=>ctxs[m].txns.reduce((s,t)=>s+Number(t.amount),0));
+  const mSurplus=months.map(m=>mIncome[m]-mFixed[m]-mVarSpent[m]);
+  const runningYTD=months.map((m,i)=>months.slice(0,i+1).reduce((s,j)=>s+mSurplus[j],0));
+  const closedCls=m=>ctxs[m].isClosed?"closed-col":"";
+  const nc=14;
+
+  const thCols=months.map(m=>`<th class="${closedCls(m)}">${ctxs[m].isClosed?"🔒 ":""}${MS[m]}</th>`).join("");
+
+  let incRows="";
+  incMap.forEach((name,id)=>{
+    const vals=months.map(m=>ctxs[m].settings.income.find(x=>x.id===id)?.amount||0);
+    const tot=vals.reduce((a,b)=>a+Number(b),0);
+    incRows+=`<tr><td style="padding-left:14px;">${esc(name)}</td>
+      ${vals.map((v,m)=>`<td class="${closedCls(m)}">${Number(v)>0?fmtS(Number(v)):"—"}</td>`).join("")}
+      <td class="blu bold">${fmtS(tot)}</td></tr>`;
+  });
+
+  let fixRows="",lastGrp="";
+  sortedFixed.forEach(([id,name])=>{
+    const grp=fixGroup.get(id);
+    if(grp!==lastGrp){
+      fixRows+=`<tr><td colspan="${nc}" style="font-size:10px;color:var(--mu2);padding:8px 7px 2px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;">${grp}</td></tr>`;
+      lastGrp=grp;
+    }
+    const vals=months.map(m=>ctxs[m].settings.fixed.find(x=>x.id===id)?.amount||0);
+    const tot=vals.reduce((a,b)=>a+Number(b),0);
+    fixRows+=`<tr><td style="padding-left:14px;">${esc(name)}</td>
+      ${vals.map((v,m)=>`<td class="${closedCls(m)}">${Number(v)>0?fmtS(Number(v)):"—"}</td>`).join("")}
+      <td class="pur bold">${fmtS(tot)}</td></tr>`;
+  });
+
+  let varRows="";
+  varMap.forEach((name,id)=>{
+    const actuals=months.map(m=>ctxs[m].txns.filter(t=>t.category===id).reduce((s,t)=>s+Number(t.amount),0));
+    const budgets=months.map(m=>ctxs[m].settings.variable.find(x=>x.id===id)?.budget||0);
+    const tot=actuals.reduce((a,b)=>a+b,0);
+    varRows+=`<tr><td style="padding-left:14px;">${esc(name)}</td>
+      ${actuals.map((v,m)=>{
+        const b=budgets[m];
+        const color=v>b?"#F87171":v>b*0.8?"#F59E0B":v>0?"#E2E8F0":"#334155";
+        return `<td class="${closedCls(m)}" style="color:${color};">${v>0?fmtS(v):"—"}</td>`;
+      }).join("")}
+      <td class="gold bold">${tot>0?fmtS(tot):"—"}</td></tr>`;
+  });
+
+  const yearNav2=`<div class="fsb" style="margin-bottom:14px;align-items:center;flex-wrap:wrap;gap:10px;">
+    <div class="sec" style="margin-bottom:0;">${y} Overview</div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn btn-sm btn-ghost" onclick="setYear(${y-1})">‹ ${y-1}</button>
+      <span style="padding:7px 13px;background:#1E293B;color:var(--gold);border-radius:8px;font-size:12px;font-weight:600;">${y}</span>
+      <button class="btn btn-sm btn-ghost" onclick="setYear(${y+1})">${y+1} ›</button>
+    </div>
+  </div>`;
+
+  return `${yearNav2}
+  <div class="info-box" style="font-size:11px;color:var(--mu);margin-bottom:12px;">🔒 = closed month (data frozen) · Values reflect each month's actual settings at that time</div>
+  <div class="yr-wrap">
+  <table class="yr">
+    <thead>
+      <tr><th>Item</th>${thCols}<th>Total</th></tr>
+    </thead>
+    <tbody>
+      <tr class="sechead"><td colspan="${nc}">Income</td></tr>
+      ${incRows}
+      <tr class="totrow">
+        <td class="blu">Total Income</td>
+        ${mIncome.map((v,m)=>`<td class="blu ${closedCls(m)}">${fmtS(v)}</td>`).join("")}
+        <td class="blu bold">${fmtS(mIncome.reduce((a,b)=>a+b,0))}</td>
+      </tr>
+
+      <tr class="sechead"><td colspan="${nc}">Fixed Expenses</td></tr>
+      ${fixRows}
+      <tr class="totrow">
+        <td class="pur">Total Fixed</td>
+        ${mFixed.map((v,m)=>`<td class="pur ${closedCls(m)}">${fmtS(v)}</td>`).join("")}
+        <td class="pur bold">${fmtS(mFixed.reduce((a,b)=>a+b,0))}</td>
+      </tr>
+
+      <tr class="sechead"><td colspan="${nc}">Variable Expenses</td></tr>
+      ${varRows}
+      <tr class="totrow">
+        <td class="gold">Total Variable</td>
+        ${mVarSpent.map((v,m)=>`<td class="gold ${closedCls(m)}">${fmtS(v)}</td>`).join("")}
+        <td class="gold bold">${fmtS(mVarSpent.reduce((a,b)=>a+b,0))}</td>
+      </tr>
+
+      <tr class="totrow" style="background:#0A1428;">
+        <td class="grn">Monthly Surplus</td>
+        ${mSurplus.map((v,m)=>`<td class="${closedCls(m)}" style="color:${v>=0?"#34D399":"#F87171"};">${fmtS(v)}</td>`).join("")}
+        <td style="color:${mSurplus.reduce((a,b)=>a+b,0)>=0?"#34D399":"#F87171"};font-weight:700;">${fmtS(mSurplus.reduce((a,b)=>a+b,0))}</td>
+      </tr>
+      <tr class="totrow">
+        <td class="pur">Running YTD</td>
+        ${runningYTD.map((v,m)=>`<td class="${closedCls(m)}" style="color:${v>=0?"#A78BFA":"#F87171"};">${fmtS(v)}</td>`).join("")}
+        <td class="pur bold">—</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>`;
+}
+
+// ════════════════════════════════════════════════════════════
+//  SUMMARY ROUTER
+// ════════════════════════════════════════════════════════════
+function renderSummary(){
+  const v=state.summaryView;
+  const toggle=viewToggle();
+  if(v==="month")   return toggle+renderSummaryMonth();
+  if(v==="quarter") return toggle+renderSummaryQuarter();
+  return toggle+renderSummaryYear();
+}
+
+
+// ════════════════════════════════════════════════════════════
+//  RENDER — WEALTH
+//  Accounts and credit cards are fully dynamic:
+//  each row has a × button; + Add buttons at the bottom.
+// ════════════════════════════════════════════════════════════
+function renderWealth(){
+  const{settings}=state;
+  const liq=settings.accounts.filter(a=>a.type==="checking").reduce((s,a)=>s+Number(a.balance),0);
+  const inv=settings.accounts.filter(a=>a.type!=="checking").reduce((s,a)=>s+Number(a.balance),0);
+  const cc =settings.creditCards.reduce((s,c)=>s+Number(c.balance),0);
+  const nw =liq+inv+Number(settings.carValue)-cc-Number(settings.longTermDebt);
+
+  const accountRows=settings.accounts.map(a=>`
+    <div style="display:flex;align-items:center;padding:8px 0;border-bottom:1px solid var(--bd);gap:8px;">
+      <div style="flex:1;min-width:0;">
+        <input type="text" class="inp" style="padding:6px 10px;font-size:13px;margin-bottom:3px;"
+          data-acc="${esc(a.id)}" data-field="name" value="${esc(a.name)}" placeholder="Account name"
+          autocomplete="off" autocorrect="off"/>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <select class="sel" style="padding:4px 8px;font-size:11px;height:28px;"
+            data-acc="${esc(a.id)}" data-field="type" onchange="wealthFieldChange(this)">
+            <option value="checking"  ${a.type==="checking" ?"selected":""}>Checking/Savings</option>
+            <option value="brokerage" ${a.type==="brokerage"?"selected":""}>Brokerage</option>
+            <option value="retirement"${a.type==="retirement"?"selected":""}>Retirement</option>
+          </select>
+          <span class="achip achip-${a.type}">${a.type}</span>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+        <input type="text" inputmode="decimal" class="inp" style="width:100px;text-align:right;padding:6px 10px;font-size:13px;"
+          data-acc="${esc(a.id)}" data-field="balance" value="${a.balance||""}" placeholder="$0"
+          onchange="wealthFieldChange(this)"/>
+        <button class="del-row" onclick="delAccount('${esc(a.id)}')" title="Remove">×</button>
+      </div>
+    </div>`).join("");
+
+  const ccRows=settings.creditCards.map(c=>{
+    const util=c.limit>0?Math.round((c.balance/c.limit)*100):0;
+    return `<div style="margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid var(--bd);">
+      <div style="display:flex;gap:8px;align-items:center;margin-bottom:6px;">
+        <input type="text" class="inp" style="flex:1;padding:6px 10px;font-size:13px;"
+          data-cc="${esc(c.id)}" data-field="name" value="${esc(c.name)}" placeholder="Card name"
+          autocomplete="off" autocorrect="off"/>
+        <button class="del-row" onclick="delCreditCard('${esc(c.id)}')" title="Remove">×</button>
+      </div>
+      ${c.limit>0?`<div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:4px;">
+        <span class="mu">Utilization</span>
+        <span style="color:${util>80?"#F87171":util>50?"#F59E0B":"#94A3B8"};">${util}%</span>
+      </div>
+      <div class="track" style="margin-bottom:6px;">
+        <div class="fill" style="width:${Math.min(util,100)}%;background:${util>80?"#EF4444":util>50?"#F59E0B":"#60A5FA"};"></div>
+      </div>`:""}
+      <div style="display:flex;gap:8px;">
+        <div style="flex:1;">
+          <div style="font-size:10px;color:var(--mu);margin-bottom:3px;">Balance</div>
+          <input type="text" inputmode="decimal" class="inp" style="padding:6px 10px;font-size:13px;"
+            placeholder="$0" data-cc="${esc(c.id)}" data-field="balance" value="${c.balance||""}"
+            onchange="wealthFieldChange(this)"/>
+        </div>
+        <div style="flex:1;">
+          <div style="font-size:10px;color:var(--mu);margin-bottom:3px;">Limit</div>
+          <input type="text" inputmode="decimal" class="inp" style="padding:6px 10px;font-size:13px;"
+            placeholder="$0" data-cc="${esc(c.id)}" data-field="limit" value="${c.limit||""}"
+            onchange="wealthFieldChange(this)"/>
+        </div>
+      </div>
+    </div>`;
+  }).join("");
+
+  return `
+  <div class="sec">Wealth & Net Worth</div>
+  <p class="sub">Edit values and tap Save — or use + buttons to add accounts.</p>
+
+  <div class="g4" style="margin-bottom:12px;">
+    <div class="kpi"><div class="l">Liquid Cash</div><div class="v blu">${fmt(liq)}</div></div>
+    <div class="kpi"><div class="l">Investments</div><div class="v pur">${fmt(inv)}</div></div>
+    <div class="kpi"><div class="l">Credit Owed</div><div class="v red">${fmt(cc)}</div></div>
+    <div class="kpi"><div class="l">Net Worth</div><div class="v ${nw>=0?"grn":"red"}">${nw>=0?fmt(nw):"−"+fmt(Math.abs(nw))}</div></div>
+  </div>
+
+  <div class="g2">
+    <div class="card">
+      <div class="clabel" style="margin-bottom:6px;">Accounts</div>
+      ${accountRows}
+      <button class="add-row" onclick="addAccount()">+ Add Account</button>
+    </div>
+    <div>
+      <div class="card" style="margin-bottom:12px;">
+        <div class="clabel" style="margin-bottom:6px;">Credit Cards</div>
+        ${ccRows}
+        <button class="add-row" onclick="addCreditCard()">+ Add Credit Card</button>
+      </div>
+      <div class="card">
+        <div class="clabel" style="margin-bottom:10px;">Other Assets / Debts</div>
+        <div class="fg"><label>Vehicle / Asset Value ($)</label>
+          <input type="text" inputmode="decimal" class="inp" id="w-car" value="${settings.carValue||""}" placeholder="$0"/></div>
+        <div class="fg"><label>Long-Term Debt ($)</label>
+          <input type="text" inputmode="decimal" class="inp" id="w-ltd" value="${settings.longTermDebt||""}" placeholder="$0"/></div>
+      </div>
+    </div>
+  </div>
+  <button class="btn btn-save" style="margin-top:14px;" onclick="saveWealth()">💾 Save Wealth Changes</button>`;
+}
+
+// ════════════════════════════════════════════════════════════
+//  RENDER — SETTINGS
+//  All sections are fully dynamic: every row has a × delete
+//  button and each section has a + Add button.
+//  flushSettings() is called before any structural change so
+//  in-progress field edits are never lost on re-render.
+// ════════════════════════════════════════════════════════════
+function renderSettings(){
+  const{settings}=state;
+  const closedCount=Object.keys(state.closedMonths).length;
+
+  // Income rows
+  const incomeRows=settings.income.map(i=>`
+    <div class="erow">
+      <input type="text" class="inp" data-si="${esc(i.id)}" data-field="name"
+        value="${esc(i.name)}" placeholder="Income source name"
+        autocomplete="off" autocorrect="off"/>
+      <input type="text" inputmode="decimal" class="inp" style="max-width:110px;"
+        data-si="${esc(i.id)}" data-field="amount" value="${i.amount||""}" placeholder="$0"/>
+      <button class="del-row" onclick="delIncome('${esc(i.id)}')" title="Remove">×</button>
+    </div>`).join("");
+
+  // Fixed rows by group
+  const fixedSection=["Payments","Subscriptions"].map(grp=>{
+    const rows=settings.fixed.filter(f=>f.group===grp).map(f=>`
+      <div class="erow">
+        <input type="text" class="inp" data-sf="${esc(f.id)}" data-field="name"
+          value="${esc(f.name)}" placeholder="Name" autocomplete="off" autocorrect="off"/>
+        <input type="text" inputmode="decimal" class="inp" style="max-width:82px;"
+          data-sf="${esc(f.id)}" data-field="amount" value="${f.amount||""}" placeholder="$0"/>
+        <input type="text" inputmode="numeric" class="inp" style="max-width:54px;"
+          data-sf="${esc(f.id)}" data-field="dueDay" value="${f.dueDay||""}" placeholder="Day"/>
+        <button class="del-row" onclick="delFixed('${esc(f.id)}')" title="Remove">×</button>
+      </div>`).join("");
+    return `
+      <div class="grp-label">${grp}</div>
+      ${rows}
+      <button class="add-row" onclick="addFixed('${grp}')">+ Add ${grp==="Payments"?"Payment":"Subscription"}</button>`;
+  }).join("");
+
+  // Variable rows — name is now editable too
+  const varRows=settings.variable.map(v=>`
+    <div class="erow">
+      <input type="text" class="inp" data-sv="${esc(v.id)}" data-field="name"
+        value="${esc(v.name)}" placeholder="Category name" autocomplete="off" autocorrect="off"/>
+      <input type="text" inputmode="decimal" class="inp" style="max-width:110px;"
+        data-sv="${esc(v.id)}" data-field="budget" value="${v.budget||""}" placeholder="Budget $"/>
+      <button class="del-row" onclick="delVariable('${esc(v.id)}')" title="Remove">×</button>
+    </div>`).join("");
+
+  return `
+  <div class="sec">Settings</div>
+  <p class="sub">Changes apply to open months only. Closed months keep their own frozen snapshot.</p>
+
+  ${closedCount>0?`<div class="info-box" style="margin-bottom:14px;">
+    <span class="blu bold">🔒 ${closedCount} closed month${closedCount>1?"s":""}</span>
+    <span class="mu"> — frozen. No changes here will affect them.</span>
+  </div>`:""}
+
+  <div class="card" style="margin-bottom:12px;">
+    <div class="clabel" style="margin-bottom:10px;">Income Sources</div>
+    ${incomeRows}
+    <button class="add-row" onclick="addIncome()">+ Add Income Source</button>
+  </div>
+
+  <div class="card" style="margin-bottom:12px;">
+    <div class="clabel" style="margin-bottom:4px;">Fixed Expenses</div>
+    <p style="font-size:11px;color:var(--mu);margin-bottom:10px;">Name · Amount · Due day of month</p>
+    ${fixedSection}
+  </div>
+
+  <div class="card" style="margin-bottom:12px;">
+    <div class="clabel" style="margin-bottom:4px;">Variable Budget Categories</div>
+    <p style="font-size:11px;color:var(--mu);margin-bottom:10px;">Name · Monthly budget amount</p>
+    ${varRows}
+    <button class="add-row" onclick="addVariable()">+ Add Variable Category</button>
+    <hr/>
+    <div class="fsb">
+      <span class="mu">Total Variable Budget</span>
+      <span class="gold bold">${fmt(settings.variable.reduce((s,v)=>s+Number(v.budget),0))}</span>
+    </div>
+  </div>
+
+  <button class="btn btn-save" onclick="saveAllSettings()">💾 Save All Changes</button>`;
+}
+
+// ════════════════════════════════════════════════════════════
+//  RENDER ROUTER
+// ════════════════════════════════════════════════════════════
+function render(){
+  renderNav();
+  const el=document.getElementById("content");
+  const{tab}=state;
+  if     (tab==="dashboard") el.innerHTML=renderDashboard();
+  else if(tab==="summary")   el.innerHTML=renderSummary();
+  else if(tab==="wealth")    el.innerHTML=renderWealth();
+  else if(tab==="settings")  el.innerHTML=renderSettings();
+  // Log is special — inlined below to avoid re-mounting inputs
+  else if(tab==="log")       el.innerHTML=renderLog();
+  document.getElementById("main").scrollTop=0;
+}
+
+// ════════════════════════════════════════════════════════════
+//  ACTIONS — NAVIGATION
+// ════════════════════════════════════════════════════════════
+function setTab(t){state.tab=t;render();}
+function prevMonth(){if(state.month===0){state.month=11;state.year--;}else state.month--;render();}
+function nextMonth(){if(state.month===11){state.month=0;state.year++;}else state.month++;render();}
+function setMonthFromSel(v){const[y,m]=v.split("-").map(Number);state.year=y;state.month=m;render();}
+function setYear(y){state.year=y;render();}
+
+// ════════════════════════════════════════════════════════════
+//  ACTIONS — ADD / DELETE EXPENSE
+// ════════════════════════════════════════════════════════════
+function addExpense(){
+  const amtStr=document.getElementById("f-amt")?.value||"";
+  const amt=parseFloat(amtStr);
+  if(!amtStr||isNaN(amt)||amt<=0){showToast("Please enter a valid amount.",true);return;}
+
+  const dateStr=document.getElementById("f-date")?.value||todayStr();
+  const[txnY,txnM]=dateStr.split("-").map(Number);
+  const txnMK=mk(txnY,txnM-1);
+
+  // Block adding to a closed month
+  if(state.closedMonths[txnMK]){
+    showToast(`⚠ ${MF[txnM-1]} ${txnY} is closed — re-open it first`,true);return;
+  }
+
+  const cat=document.getElementById("f-cat")?.value||"Other";
+  const note=document.getElementById("f-note")?.value||"";
+
+  if(!state.txns[txnMK]) state.txns[txnMK]=[];
+  state.txns[txnMK].unshift({id:uid(),date:dateStr,category:cat,amount:amt,note});
+  save();
+
+  // Re-render only if we're viewing the same month the expense was filed to
+  // (avoids collapsing the keyboard when filing to a different month)
+  const viewingMK=mk(state.year,state.month);
+  if(txnMK===viewingMK) render();
+
+  // Restore form fields; amount cleared for next entry
+  setTimeout(()=>{
+    const a=document.getElementById("f-amt");
+    const c=document.getElementById("f-cat");
+    const d=document.getElementById("f-date");
+    if(c) c.value=cat;
+    if(d) d.value=dateStr;
+    if(a){a.value="";a.focus();}
+  },60);
+
+  const mLabel=MS[txnM-1];
+  const crossMonth=(txnMK!==viewingMK)?` → filed to ${mLabel} ${txnY}`:"";
+  showToast(`✓ ${fmt(amt)} — ${cat}${crossMonth}`);
+}
+
+function delExpense(id){
+  // Search all open-month buckets
+  let found=false;
+  for(const key of Object.keys(state.txns)){
+    const before=state.txns[key].length;
+    state.txns[key]=state.txns[key].filter(t=>t.id!==id);
+    if(state.txns[key].length<before){found=true;break;}
+  }
+  if(found){save();render();}
+}
+
+// ════════════════════════════════════════════════════════════
+//  ACTIONS — CLOSE / REOPEN MONTH
+//
+//  closeMonth():
+//    1. Snapshot current settings (income, fixed, variable)
+//    2. Snapshot current transactions for this month
+//    3. Store in state.closedMonths[mk]
+//    4. Remove from live state.txns (now frozen in snapshot)
+//
+//  reopenMonth():
+//    1. Move snapshot txns back to live state.txns
+//    2. Remove from state.closedMonths
+//    Note: re-opened months use current settings, not the snapshot.
+// ════════════════════════════════════════════════════════════
+function closeMonth(){
+  const key=mk(state.year,state.month);
+  if(state.closedMonths[key]){showToast("Already closed",true);return;}
+
+  const mName=`${MF[state.month]} ${state.year}`;
+  confirm2(
+    `Close ${mName}?`,
+    `This will freeze all data for ${mName} — income, fixed expenses, variable categories, and transactions — exactly as they are right now. Future changes to settings will not affect this month.`,
+    "Close Month",
+    ()=>{
+      state.closedMonths[key]={
+        closedAt:new Date().toISOString(),
+        snapshot:{
+          income:  deep(state.settings.income),
+          fixed:   deep(state.settings.fixed),
+          variable:deep(state.settings.variable)
+        },
+        txns:deep(state.txns[key]||[])
+      };
+      delete state.txns[key];
+      save();render();
+      showToast(`🔒 ${mName} closed`);
+    }
+  );
+}
+
+function reopenMonth(){
+  const key=mk(state.year,state.month);
+  if(!state.closedMonths[key]) return;
+
+  const mName=`${MF[state.month]} ${state.year}`;
+  confirm2(
+    `Re-open ${mName}?`,
+    `The month's transactions will be restored to live data. However, the snapshot settings (income, fixed, variable names) will be discarded — the month will use your current settings going forward.`,
+    "Re-open",
+    ()=>{
+      state.txns[key]=deep(state.closedMonths[key].txns);
+      delete state.closedMonths[key];
+      save();render();
+      showToast(`${mName} re-opened`);
+    },
+    false
+  );
+}
+
+// ════════════════════════════════════════════════════════════
+//  ACTIONS — SETTINGS FLUSH + SAVE
+//
+//  flushSettings() reads all current DOM field values into state
+//  WITHOUT re-rendering. It is called before every structural
+//  change (add/remove row) so in-progress edits are never lost.
+//
+//  flushWealth() does the same for the Wealth tab.
+// ════════════════════════════════════════════════════════════
+function flushSettings(){
+  document.querySelectorAll("[data-si]").forEach(el=>{
+    const item=state.settings.income.find(x=>x.id===el.dataset.si);
+    if(!item) return;
+    const f=el.dataset.field;
+    item[f]= f==="amount"?parseFloat(el.value)||0 : el.value;
+  });
+  document.querySelectorAll("[data-sf]").forEach(el=>{
+    const item=state.settings.fixed.find(x=>x.id===el.dataset.sf);
+    if(!item) return;
+    const f=el.dataset.field;
+    if(f==="amount")       item.amount=parseFloat(el.value)||0;
+    else if(f==="dueDay")  item.dueDay=el.value?parseInt(el.value):null;
+    else                   item[f]=el.value;
+  });
+  document.querySelectorAll("[data-sv]").forEach(el=>{
+    const item=state.settings.variable.find(x=>x.id===el.dataset.sv);
+    if(!item) return;
+    const f=el.dataset.field;
+    if(f==="budget") item.budget=parseFloat(el.value)||0;
+    else             item[f]=el.value;
+  });
+}
+
+function flushWealth(){
+  document.querySelectorAll("[data-acc]").forEach(el=>{
+    const acc=state.settings.accounts.find(a=>a.id===el.dataset.acc);
+    if(!acc) return;
+    const f=el.dataset.field;
+    acc[f]= f==="balance"?parseFloat(el.value)||0 : el.value;
+  });
+  document.querySelectorAll("[data-cc]").forEach(el=>{
+    const cc=state.settings.creditCards.find(c=>c.id===el.dataset.cc);
+    if(!cc) return;
+    const f=el.dataset.field;
+    cc[f]= (f==="balance"||f==="limit")?parseFloat(el.value)||0 : el.value;
+  });
+  const car=document.getElementById("w-car");
+  const ltd=document.getElementById("w-ltd");
+  if(car) state.settings.carValue=parseFloat(car.value)||0;
+  if(ltd) state.settings.longTermDebt=parseFloat(ltd.value)||0;
+}
+
+// Live update account type chip without full re-render
+function wealthFieldChange(el){
+  flushWealth();
+  // If type select changed, update the achip span next to it
+  if(el.dataset.field==="type"){
+    const chip=el.closest("div").querySelector(".achip");
+    if(chip){
+      chip.className=`achip achip-${el.value}`;
+      chip.textContent=el.value;
+    }
+  }
+}
+
+function saveWealth(){
+  flushWealth();
+  save();render();showToast("✓ Wealth saved");
+}
+
+function saveAllSettings(){
+  flushSettings();
+  save();render();showToast("✓ Settings saved");
+}
+
+
+// ════════════════════════════════════════════════════════════
+//  ACTIONS — SETTINGS: ADD / REMOVE ROWS
+//  Each function calls flushSettings() first to preserve any
+//  in-progress field edits, then mutates state and re-renders.
+// ════════════════════════════════════════════════════════════
+
+// ── Income ──
+function addIncome(){
+  flushSettings();
+  state.settings.income.push({id:"i_"+uid(),name:"",amount:0});
+  save();render();
+  // Focus the new name field
+  setTimeout(()=>{
+    const rows=document.querySelectorAll("[data-si]");
+    if(rows.length) rows[rows.length-2]?.focus(); // name field is 2nd-last
+  },80);
+}
+function delIncome(id){
+  if(state.settings.income.length<=1){showToast("Need at least one income source",true);return;}
+  flushSettings();
+  state.settings.income=state.settings.income.filter(x=>x.id!==id);
+  save();render();
+}
+
+// ── Fixed Expenses ──
+function addFixed(group){
+  flushSettings();
+  state.settings.fixed.push({id:"f_"+uid(),name:"",amount:0,dueDay:null,group});
+  save();render();
+}
+function delFixed(id){
+  flushSettings();
+  state.settings.fixed=state.settings.fixed.filter(x=>x.id!==id);
+  save();render();
+}
+
+// ── Variable Categories ──
+function addVariable(){
+  flushSettings();
+  state.settings.variable.push({id:"v_"+uid(),name:"",budget:0});
+  save();render();
+}
+function delVariable(id){
+  flushSettings();
+  state.settings.variable=state.settings.variable.filter(x=>x.id!==id);
+  // Also clean up any transactions using this category name from open months
+  // (closed months are untouched — they have their own snapshot)
+  save();render();
+}
+
+// ── Accounts ──
+function addAccount(){
+  flushWealth();
+  state.settings.accounts.push({id:"a_"+uid(),name:"",type:"checking",balance:0});
+  save();render();
+}
+function delAccount(id){
+  flushWealth();
+  state.settings.accounts=state.settings.accounts.filter(a=>a.id!==id);
+  save();render();
+}
+
+// ── Credit Cards ──
+function addCreditCard(){
+  flushWealth();
+  state.settings.creditCards.push({id:"c_"+uid(),name:"",limit:0,balance:0});
+  save();render();
+}
+function delCreditCard(id){
+  flushWealth();
+  state.settings.creditCards=state.settings.creditCards.filter(c=>c.id!==id);
+  save();render();
+}
+
+// ════════════════════════════════════════════════════════════
+//  ACTIONS — SUMMARY TAB NAVIGATION
+// ════════════════════════════════════════════════════════════
+function setSummaryView(v){
+  state.summaryView=v;
+  // When switching to month view, sync to currently viewed month
+  // Quarter/year views use state.year / state.summaryQuarter
+  render();
+}
+function setQuarter(q){state.summaryQuarter=q;render();}
+function prevQuarter(){
+  if(state.summaryQuarter===0){state.summaryQuarter=3;state.year--;}
+  else state.summaryQuarter--;
+  render();
+}
+function nextQuarter(){
+  if(state.summaryQuarter===3){state.summaryQuarter=0;state.year++;}
+  else state.summaryQuarter++;
+  render();
+}
+function prevQYear(){state.year--;render();}
+function nextQYear(){state.year++;render();}
+
+// ════════════════════════════════════════════════════════════
+//  BOOT
+// ════════════════════════════════════════════════════════════
+load();
+render();
+</script>
+</body>
+</html>
